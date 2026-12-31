@@ -1,66 +1,83 @@
 # Frontend Implementation Status
 
-**Branch:** `feat/frontend-foundation`  
-**Scope delivered:** Initial frontend foundation (Phase 1) and a limited Phase 2 authentication/workspace shell starter.  
-**Important:** This is not a complete frontend release.
+**Branch:** feat/frontend-foundation  
+**Scope delivered:** Foundation, initial login flow, first localization slice and API URL parsing fixes.  
+**Release status:** Not production-ready.
 
 ## Repository audit
 
-At the start of implementation, the default branch contained the product and architecture documents under `docs/` and a license file. It did not contain an application source tree, frontend package, backend source, Prisma schema, or OpenAPI specification. The API document explicitly describes a proposed contract, not implemented endpoints.
-
-The frontend was therefore added under `apps/web/`, consistent with `docs/frontend-structure.md`. Existing documentation was preserved.
+The initial repository contained product and architecture documents only. It did not contain frontend or backend application source, a Prisma schema, or a published OpenAPI specification. docs/api-design.md is a proposed contract, not proof that endpoints exist.
 
 ## Implemented
 
-- Next.js App Router application foundation with TypeScript strict mode.
-- Tailwind CSS v4 configuration and restrained BizComply visual tokens.
-- Public landing page with product positioning, feature overview, workflow explanation, and legal/trust disclaimer.
+- Next.js App Router application foundation with strict TypeScript.
+- Tailwind CSS v4 and BizComply design tokens.
+- Public landing page with product positioning, feature overview, workflow explanation and trust disclaimer.
 - Shared brand component and responsive public header/footer.
-- Login page with accessible fields, password visibility control, loading and error states.
-- Server-side login proxy that forwards the login request to the configured Express API and relays Set-Cookie headers.
-- Server-only API client that forwards the incoming session cookie and disables caching for private requests.
-- Workspace connection-status page that does not fabricate business records, obligations, deadlines, or compliance scores.
-- Global loading, error, and not-found states.
-- Environment example and setup instructions.
-- GitHub Actions workflow for lint, typecheck, and production build.
+- Login page and form with labels, password visibility, loading and error states.
+- Translation catalog for English and Amharic.
+- Persisted language preference in browser localStorage (language preference only; no authentication secrets).
+- Localized login page and form; document language attribute updates when preference changes.
+- Server-side login proxy forwards upstream Set-Cookie headers.
+- Server-only API client forwards the incoming session cookie and disables caching for private requests.
+- Workspace API-status screen does not fabricate business records, obligations, deadlines or compliance scores.
+- Global loading, error and not-found states.
+- Environment example, setup instructions and GitHub Actions workflow.
+- Requirements audit in docs/frontend-requirements-audit.md.
+- Fixed malformed URL-normalization regular expressions in the login proxy and server API client after reviewing the failed CI log.
 
 ## API integration matrix
 
 | Area | Intended operation | Current status |
 |---|---|---|
-| Login | `POST /api/v1/auth/login` | UI and server proxy implemented; blocked until backend exists and cookie policy is aligned |
-| Current session | `GET /api/v1/auth/me` | Server-side probe implemented; blocked until backend exists |
-| Registration | `POST /api/v1/auth/register` | Not implemented |
-| Password recovery | `POST /api/v1/auth/forgot-password` and reset | Not implemented |
-| Businesses | Business endpoints in API contract | Not implemented |
+| Login | POST /api/v1/auth/login | UI and proxy exist; backend and cookie/CSRF behavior unverified |
+| Current session | GET /api/v1/auth/me | Workspace probe exists; protected-route behavior not yet implemented |
+| Registration | POST /api/v1/auth/register | Not implemented |
+| Password recovery | POST /api/v1/auth/forgot-password and /auth/reset-password | Not implemented |
+| Logout | POST /api/v1/auth/logout | Not implemented |
+| Businesses | Tenant/business endpoints in docs/api-design.md | Not implemented |
 | Obligations, tasks, calendar, documents | Proposed business endpoints | Not implemented |
-| AI assistant | `/conversations` endpoints | Not implemented |
+| AI assistant | Proposed conversation endpoints | Not implemented |
 | Team, notifications, billing, regulatory administration | Proposed endpoints | Not implemented |
 
-The API contract must be converted into a validated OpenAPI document and reconciled with actual backend route implementations before broader frontend integration.
+No endpoint is claimed to be production-integrated. The backend and a validated OpenAPI document are still absent.
 
-## Known limitations and risks
+## Localization status
 
-1. No backend implementation exists in the repository. Login cannot succeed until the Express API is implemented and deployed.
-2. Session cookie name, domain, path, SameSite policy, secure flag, CSRF strategy, and logout behavior remain undecided at runtime. The login proxy forwards upstream cookies, but production session security must be verified end-to-end.
-3. The landing page includes an English/Amharic language preference control, but complete translated content catalogs and language persistence are not yet implemented. Do not claim full bilingual coverage.
-4. The workspace page is a connection/status screen, not the completed business dashboard.
-5. No business onboarding, obligations, tasks, documents, calendar, AI assistant, team, billing, or regulatory administration workflows have been implemented.
-6. No automated unit, component, or Playwright E2E tests have been added yet.
-7. No dependency lockfile is committed. CI currently runs `npm install`; pinning and lockfile review are required before production.
-8. The implementation has not been executed in a local Node environment in this work session. GitHub Actions is configured to run lint, typecheck, and build on this branch/PR; results must be checked before merge.
+- Translation catalog and persisted language preference: implemented.
+- Login page and login form: translated.
+- Public landing page: still English.
+- Workspace page and remaining product routes: not translated.
+- Amharic copy has not yet received formal language review.
+- Preference persistence uses localStorage only for non-sensitive language selection.
+
+## Validation status
+
+The first CI run (52937334444) failed at ESLint because of malformed regex syntax in two existing files. The defect has been corrected. A later workflow run for commit b40ba2a11c7784eaab3a1614b5ebdd80243e6cbc was still running at the time this document was updated. Lint, typecheck and build must be checked after completion.
+
+No local Node build was executed in this work session. No automated unit, component or Playwright E2E tests exist yet. CI npm install also reported two dependency vulnerabilities (one moderate and one high); these require a dependency audit and deliberate remediation rather than an unreviewed forced upgrade.
+
+## Known limitations
+
+1. No backend implementation exists in the repository. Login cannot complete until the Express API is implemented and deployed.
+2. Session cookie name, domain, path, SameSite policy, secure flag, CSRF strategy and logout behavior remain unverified.
+3. Localization is only partial; the full application is not bilingual.
+4. The workspace page is a connection/status screen, not the business dashboard.
+5. No business onboarding, obligations, tasks, documents, calendar, AI assistant, team, billing or regulatory administration workflows exist yet.
+6. No automated unit, component, API integration or E2E tests have been added.
+7. No dependency lockfile is committed; CI currently uses npm install.
+8. No production deployment or security review has been performed.
 
 ## Next implementation sequence
 
-1. Resolve backend foundation and session contract; publish OpenAPI.
-2. Complete and test English/Amharic localization and preference persistence.
-3. Implement registration, recovery, session expiry, logout, and protected workspace routing.
-4. Implement workspace shell and business selection with tenant/business cache isolation.
-5. Implement business onboarding against real API endpoints.
-6. Implement obligations, tasks, evidence documents, calendar, and reminders.
-7. Implement source-cited assistant and remaining features only when backend endpoints are available.
-8. Add component, API integration, accessibility, and Playwright E2E tests.
+1. Complete localization across public and workspace routes; verify CI and resolve dependency vulnerabilities.
+2. Implement registration, recovery/reset, session restoration, logout and protected routing against the documented API contract, with explicit integration-blocked states where backend is absent.
+3. Implement tenant/business selection and business onboarding.
+4. Implement dashboard, obligations, tasks, evidence, calendar and reminders.
+5. Implement assistant, source citations and regulatory knowledge/document experiences.
+6. Implement team, consultant authorization, notifications, billing and admin screens.
+7. Add component, API, accessibility, security and Playwright E2E tests.
 
 ## Release decision
 
-**Not production-ready.** This branch provides a usable public landing page and the initial frontend/API integration foundation. It is not suitable for a pilot until backend authentication, secure session handling, real business workflows, localization, and automated tests are implemented and verified.
+**Not production-ready and not pilot-ready.** The current branch is a foundation and partial login/localization slice. A pilot requires a real backend, secure session behavior, a complete onboarding-to-obligation-to-task/evidence workflow, bilingual coverage and verified automated tests.
