@@ -4,10 +4,17 @@ import { Languages } from "lucide-react";
 import { useLanguage } from "./language-provider";
 
 export function LanguageSwitch() {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
+  const nextLanguage = language === "en" ? "am" : "en";
   return (
-    <button className="btn btn-secondary" type="button" onClick={() => setLanguage(language === "en" ? "am" : "en")} aria-label="Change language">
-      <Languages size={16} aria-hidden="true" /> {language === "en" ? "አማርኛ" : "English"}
+    <button
+      className="btn btn-secondary"
+      type="button"
+      onClick={() => setLanguage(nextLanguage)}
+      aria-label={t("language")}
+      lang={nextLanguage}
+    >
+      <Languages size={16} aria-hidden="true" /> {t(nextLanguage === "en" ? "english" : "amharic")}
     </button>
   );
 }
