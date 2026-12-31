@@ -29,11 +29,13 @@ export function BusinessOnboardingForm({ tenantId }: { tenantId: string }) {
   const [subCity, setSubCity] = useState("");
   const [woreda, setWoreda] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [saving, setSaving] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setSuccess("");
     setSaving(true);
     try {
       const response = await fetch("/api/workspace/businesses", {
@@ -47,6 +49,7 @@ export function BusinessOnboardingForm({ tenantId }: { tenantId: string }) {
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error?.message || (am ? "መረጃውን ማስቀመጥ አልተቻለም።" : "The business profile could not be saved."));
+      setSuccess(am ? "የንግድ መገለጫው ተፈጥሯል።" : "Business profile created successfully.");
       router.refresh();
       setLegalName(""); setTradeName(""); setLegalForm("UNKNOWN"); setEstablishmentDate("");
     } catch (cause) {
@@ -72,6 +75,7 @@ export function BusinessOnboardingForm({ tenantId }: { tenantId: string }) {
       <label className={labelClass}>{am ? "ክፍለ ከተማ" : "Sub-city"}<input value={subCity} onChange={e=>setSubCity(e.target.value)} className={fieldClass}/></label>
       <label className={labelClass}>{am ? "ወረዳ" : "Woreda"}<input value={woreda} onChange={e=>setWoreda(e.target.value)} className={fieldClass}/></label>
     </div></div>
+    {success && <div role="status" className="mb-4 rounded-lg border border-[#d6e8da] bg-[#f1f8f2] p-3 text-xs font-medium text-[#28613e]">{success}</div>}
     {error && <div role="alert" className="mb-4 flex items-start gap-2 rounded-lg border border-[#f0d5d1] bg-[#fff6f4] p-3 text-xs leading-5 text-[#9a3d32]"><AlertCircle size={16} className="mt-0.5 shrink-0"/>{error}</div>}
     <div className="flex flex-col-reverse justify-end gap-3 border-t border-[#edf0ed] pt-5 sm:flex-row"><button type="submit" disabled={saving || legalName.trim().length<2} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#176b4d] px-5 text-sm font-semibold text-white transition hover:bg-[#12583f] disabled:cursor-not-allowed disabled:opacity-55">{saving && <LoaderCircle size={16} className="animate-spin"/>}{saving ? (am ? "በማስቀመጥ ላይ…" : "Saving…") : (am ? "መገለጫ ፍጠር" : "Create business profile")}</button></div>
     <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-[#859188]"><CheckCircle2 size={14} className="mt-0.5 shrink-0"/>{am ? "መረጃዎች በመጀመሪያ በተጠቃሚ የተሰጡ እንደሆኑ ይመዘገባሉ፤ ይህ የመንግስት ማረጋገጫ አይደለም።" : "Submitted facts are user-reported initially. This does not constitute government verification or approval."}</p>
