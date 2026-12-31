@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Building2, CircleAlert } from "lucide-react";
 import { ApiError, apiRequest } from "@/lib/api/client";
 import { BusinessProfileEditor } from "./business-profile-editor";
+import { LocationsPanel } from "./locations-panel";
 
 type Business = {
   id: string;
@@ -57,7 +58,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
         <article className="rounded-xl border border-[#e3eae4] bg-white p-5"><p className="text-xs text-[#87938b]">Registered location</p><p className="mt-2 text-sm font-semibold">{[business.jurisdiction?.city, business.jurisdiction?.subCity, business.jurisdiction?.woreda].filter(Boolean).join(", ") || "Not provided"}</p></article>
       </section>
       <BusinessProfileEditor business={{ id: business.id, legalName: business.legalName, tradeName: business.tradeName ?? "", legalForm: business.legalForm ?? "UNKNOWN", registrationDate: business.registrationDate ?? business.establishmentDate ?? "" }}/>
-      <section className="rounded-xl border border-dashed border-[#dce5de] bg-white p-5"><h2 className="text-sm font-semibold">Activities, locations, identifiers and licences</h2><p className="mt-2 text-sm leading-6 text-[#77847b]">These records require dedicated catalogue, provenance and restricted-data workflows. They are not yet editable here. No activity code, tax identifier or licence status is inferred from the business name.</p></section>
+      <LocationsPanel businessId={business.id}/><section className="rounded-xl border border-dashed border-[#dce5de] bg-white p-5"><h2 className="text-sm font-semibold">Activities, identifiers and licences</h2><p className="mt-2 text-sm leading-6 text-[#77847b]">Activity records require a controlled classification catalogue. Identifiers and licences require dedicated restricted-data and evidence workflows. They are not yet editable here; no activity code, tax identifier or licence status is inferred.</p></section>
     </>}
   </div>;
 }
