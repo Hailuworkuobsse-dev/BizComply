@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, LoaderCircle, MapPin, Pencil, Plus, X } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 
@@ -39,7 +39,7 @@ export function LocationsPanel({ businessId }: { businessId: string }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
       const response = await fetch(`/api/workspace/businesses/${encodeURIComponent(businessId)}/locations`, { cache: "no-store" });
@@ -49,9 +49,9 @@ export function LocationsPanel({ businessId }: { businessId: string }) {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not load business locations.");
     } finally { setLoading(false); }
-  }
+  }, [businessId]);
 
-  useEffect(() => { void load(); }, [businessId]);
+  useEffect(() => { void load(); }, [load]);
 
   function edit(location: Location) {
     setEditingId(location.id);
@@ -91,6 +91,6 @@ export function LocationsPanel({ businessId }: { businessId: string }) {
       <label className={labelClass}>{am ? "ወረዳ" : "Woreda"}<input className={fieldClass} maxLength={120} value={draft.woreda} onChange={e=>setDraft({...draft,woreda:e.target.value})}/></label>
       <label className={labelClass}>{am ? "ቀበሌ" : "Kebele"}<input className={fieldClass} maxLength={120} value={draft.kebele} onChange={e=>setDraft({...draft,kebele:e.target.value})}/></label>
       <label className={`${labelClass} sm:col-span-2`}>{am ? "ዝርዝር አድራሻ" : "Street / building / additional address"}<input className={fieldClass} maxLength={500} value={draft.addressText} onChange={e=>setDraft({...draft,addressText:e.target.value})}/></label>
-    </div><label className="mt-4 flex items-center gap-2 text-xs font-medium text-[#526158]"><input type="checkbox" checked={draft.isPrimary} onChange={e=>setDraft({...draft,isPrimary:e.target.checked})} className="h-4 w-4 accent-[#176b4d]"/>{am ? "ዋና አድራሻ አድርግ" : "Set as primary location"}</label><div className="mt-5 flex justify-end"><button type="submit" disabled={saving || ![draft.region,draft.city,draft.subCity,draft.woreda,draft.kebele,draft.addressText].some(value=>value.trim())} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#176b4d] px-4 text-xs font-semibold text-white disabled:opacity-50">{saving ? <LoaderCircle size={14} className="animate-spin"/> : <Plus size={14}/ >}{saving ? (am ? "በማስቀመጥ ላይ…" : "Saving…") : (am ? "ቦታ አስቀምጥ" : "Save location")}</button></div></form>
+    </div><label className="mt-4 flex items-center gap-2 text-xs font-medium text-[#526158]"><input type="checkbox" checked={draft.isPrimary} onChange={e=>setDraft({...draft,isPrimary:e.target.checked})} className="h-4 w-4 accent-[#176b4d]"/>{am ? "ዋና አድራሻ አድርግ" : "Set as primary location"}</label><div className="mt-5 flex justify-end"><button type="submit" disabled={saving || ![draft.region,draft.city,draft.subCity,draft.woreda,draft.kebele,draft.addressText].some(value=>value.trim())} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#176b4d] px-4 text-xs font-semibold text-white disabled:opacity-50">{saving ? <LoaderCircle size={14} className="animate-spin"/> : <Plus size={14}/>}{saving ? (am ? "በማስቀመጥ ላይ…" : "Saving…") : (am ? "ቦታ አስቀምጥ" : "Save location")}</button></div></form>
   </section>;
 }
