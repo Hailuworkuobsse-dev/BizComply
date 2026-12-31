@@ -1,10 +1,12 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
-import { apiRequest, ApiError } from "@/lib/api/client";
+
 
 export function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -16,10 +18,13 @@ export function LoginForm() {
     setError("");
     setBusy(true);
     try {
-      await apiRequest("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
-      setError("The API accepted the request but session navigation is not configured yet. Contact the administrator.");
+      const response = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+      const payload = await response.json().catch(() => null) as { error?: { message?: string } } | null;
+      if (!response.ok) throw new Error(payload?.error?.message ?? "Sign-in failed. Please try again.");
+      router.push("/workspace");
+      router.refresh();
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : "Unable to connect to the BizComply API.");
+      setError(cause instanceof Error ? cause.message : "Unable to connect to the BizComply API.");
     } finally {
       setBusy(false);
     }
