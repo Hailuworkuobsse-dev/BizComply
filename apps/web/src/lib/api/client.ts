@@ -19,7 +19,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   if (cookieHeader) headers.set("Cookie", cookieHeader);
 
-  const response = await fetch(`${apiOrigin.replace(/\\/$/, "")}/api/v1${path}`, {
+  const response = await fetch(`${apiOrigin.replace(/\/$/, "")}/api/v1${path}`, {
     ...init,
     headers,
     cache: "no-store",
