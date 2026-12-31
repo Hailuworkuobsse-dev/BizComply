@@ -430,6 +430,58 @@ Business profile example:
 
 Business activity codes must refer to the platform's controlled classification catalogue. Do not treat a free-text activity description as an authoritative ISIC or licensing classification.
 
+### 8.1.1 Business location DTOs
+
+Location records are separate from the business-level jurisdiction snapshot. They describe registered and operating sites. The backend must authorize every request against the business resource.
+
+Supported `locationType` codes:
+
+- `REGISTERED`
+- `HEAD_OFFICE`
+- `BRANCH`
+- `FACTORY`
+- `WAREHOUSE`
+- `OTHER`
+
+Create request for `POST /businesses/{businessId}/locations`:
+
+```json
+{
+  "locationType": "BRANCH",
+  "region": "Addis Ababa",
+  "city": "Addis Ababa",
+  "subCity": "Bole",
+  "woreda": "03",
+  "kebele": null,
+  "addressText": "Example building",
+  "isPrimary": false
+}
+```
+
+Update request for `PATCH /businesses/{businessId}/locations/{locationId}` accepts a non-empty subset of the same fields. Nullable address fields may be explicitly cleared. The server owns `verification`, `createdAt`, and identifiers; clients must not submit them.
+
+Location response:
+
+```json
+{
+  "data": {
+    "id": "8f7d2a6c-6a2b-4f34-9d4e-9e7d9f9f1111",
+    "locationType": "BRANCH",
+    "region": "Addis Ababa",
+    "city": "Addis Ababa",
+    "subCity": "Bole",
+    "woreda": "03",
+    "kebele": null,
+    "addressText": "Example building",
+    "isPrimary": false,
+    "verification": "USER_REPORTED"
+  }
+}
+```
+
+The collection GET endpoint returns a bounded `data` array using the standard success envelope. The backend must enforce at most one primary location per business transactionally and verify that a location ID belongs to the business ID in the route. A successful write does not imply authority verification.
+
+
 ### 8.2 Fact provenance and verification
 
 Business facts that affect compliance must preserve provenance. A field may be represented in a detail response as:
