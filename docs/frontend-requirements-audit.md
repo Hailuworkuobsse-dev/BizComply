@@ -7,53 +7,57 @@
 
 ## Executive finding
 
-The current implementation is a foundation slice, not an MVP frontend. It contains a public landing page, a sign-in form and a workspace API-status screen. It does not yet implement the principal business lifecycle workflow. The repository has no backend source, Prisma schema, or published OpenAPI document, so real end-to-end integration cannot yet be completed or honestly claimed.
+The current implementation remains a foundation slice, not an MVP frontend. It contains a public landing page, a sign-in flow and a workspace API-status screen. It does not implement the principal business lifecycle workflow. The repository has no backend source, Prisma schema, or published OpenAPI document, so real end-to-end integration cannot yet be completed or honestly claimed.
 
 ## Requirement coverage
 
-| Area | Requirement baseline | Current implementation | Finding |
-|---|---|---|---|
-| Public site | Product, trust, scope and navigation | Basic landing page | Partial |
-| Authentication | Register, sign in/out, recovery, session expiry, profile/security | Sign-in UI and login proxy only | Critical gap |
-| Authorization | Role/resource-aware UI and protected routes | No protected route enforcement or permission model | Critical gap |
-| Tenant/business context | Multiple businesses, selector, scoped access | Not implemented | Critical gap |
-| Business profile | Onboarding, legal form, activity, jurisdiction, tax facts, identifiers | Not implemented | Critical gap |
-| Lifecycle | Pre-establishment through closure and changes | Not implemented | Critical gap |
-| Dashboard | Real obligations, tasks and business context | API status only | Not implemented |
-| Obligations/rules | Applicability, evidence, source, uncertainty and status | Not implemented | Critical gap |
-| Tasks/calendar | Task lifecycle, due dates, reminders and history | Not implemented | Critical gap |
-| Documents | Secure upload, evidence links, versions and access history | Not implemented | Critical gap |
-| Assistant | Amharic/English grounded answers with citations and abstention | Not implemented | Critical gap |
-| Regulatory knowledge | Source registry, ingestion, review and publication UI | Not implemented | Critical gap |
-| Notifications | Preferences and delivery states | Not implemented | Critical gap |
-| Team/consultants | Invitations, scoped permissions, explicit client authorization | Not implemented | Critical gap |
-| Billing | Plans, entitlements and subscription state | Not implemented | Not implemented |
-| Localization | Complete English and Amharic content and preference persistence | Language toggle changes no page content; no persistence | Critical gap |
-| Accessibility | Keyboard, semantic, error, responsive and screen-reader behavior | Basic labels/focus styles; no test suite | Partial |
-| Testing | Unit, component, API, E2E, accessibility, security scenarios | No tests | Critical gap |
-| CI | Lint, typecheck, build and tests | Workflow exists; latest run failed at lint | Failing |
+| Area | Current implementation | Finding |
+|---|---|---|
+| Public site | English landing page with product, workflow and trust content | Partial; Amharic not yet wired into page |
+| Authentication | Login UI and server proxy only | Critical gap: registration, recovery, logout, expiry and profile settings missing |
+| Authorization | No protected route enforcement or permission model | Critical gap |
+| Tenant/business context | No tenant or business selector | Critical gap |
+| Business profile | No onboarding, profile, identifiers or license management | Critical gap |
+| Lifecycle | No registration, licensing, changes, recovery or closure workflows | Critical gap |
+| Dashboard | API connectivity status only | Not implemented |
+| Obligations/rules | No list, detail, applicability, sources or uncertainty states | Critical gap |
+| Tasks/calendar | No task workflow, calendar or reminders | Critical gap |
+| Documents | No secure upload, evidence links, versions or access history | Critical gap |
+| Assistant | No bilingual, source-cited assistant or abstention states | Critical gap |
+| Regulatory knowledge | No source registry, ingestion, review or publication UI | Critical gap |
+| Notifications | No preferences or delivery states | Critical gap |
+| Team/consultants | No invitations, scoped permissions or explicit client authorization | Critical gap |
+| Billing | No plans, entitlements or subscription state | Not implemented |
+| Localization | Translation catalog, persisted preference and localized login page now exist | Partial; public landing and workspace still English; Amharic copy needs review |
+| Accessibility | Basic labels and focus styles; no accessibility test suite | Partial |
+| Testing | No unit, component, API or E2E tests | Critical gap |
+| CI | Workflow exists; original run failed at ESLint parsing | Defect fixed in source; latest run pending verification |
 
-## CI finding
+## CI defect found and corrected
 
-The latest known workflow run (run 52937334444) completed with failure. npm install succeeded, but npm run lint failed; typecheck and build were skipped. The job summary does not expose lint output in the connector response, so the exact diagnostic still needs to be retrieved from GitHub Actions logs or reproduced locally.
+The failed run 52937334444 showed two ESLint parsing errors caused by malformed regular expressions in:
+- apps/web/src/app/api/auth/login/route.ts
+- apps/web/src/lib/api/client.ts
+
+Both URL-normalization expressions have been corrected. The subsequent GitHub Actions run for commit b40ba2a11c7784eaab3a1614b5ebdd80243e6cbc was still in progress at the time of this update. Do not treat lint, typecheck or build as passed until that run completes.
 
 ## Dependency and integration blockers
 
 1. No Express backend source or deployed API is present in the repository.
-2. The API document is a proposed contract, not a verified OpenAPI specification.
-3. Login, session restoration, logout, CSRF, cookie policy and recovery cannot be validated against an actual server.
-4. Business, obligations, tasks, document, notification, assistant, regulatory administration and billing operations have no implemented backend contract to integrate with.
-5. Frontend can safely build route layouts, validated forms, localization, typed API boundaries and explicit unavailable/empty states, but must not invent endpoints or regulatory facts.
+2. docs/api-design.md is a proposed contract, not a validated OpenAPI specification.
+3. Login, session restoration, logout, CSRF and cookie policy cannot be verified against an actual server.
+4. Business, obligations, tasks, document, notification, assistant, regulatory administration and billing operations are not implemented in the backend.
+5. Frontend work can use documented proposed routes as a clearly labelled integration target, but must not claim those operations work until confirmed against a real backend.
 
 ## Recommended implementation order
 
-1. Stabilize foundation: diagnose CI lint failure, implement complete localization infrastructure, shared authenticated workspace shell, route loading/error states and route-level access handling once session semantics are documented.
-2. Authentication and onboarding: registration/recovery/logout UI only against confirmed API operations; business creation and profile onboarding after contract confirmation.
-3. Core business journey: dashboard, business switching, obligations list/detail, task tracking, evidence attachment, calendar and reminders.
-4. Assistant and knowledge: source-cited assistant, regulatory source detail, document library and reviewer workflows.
-5. Team and platform operations: invitations, consultant authorization, notifications, billing, platform administration.
-6. Hardening: automated tests, keyboard/accessibility, responsive review, cache isolation, privacy and performance checks.
+1. Stabilize foundation: verify corrected CI, complete localization across public and workspace routes, add automated tests, and establish a protected workspace shell against the documented current-session contract.
+2. Authentication: registration, password recovery/reset, logout, session expiry and account settings.
+3. Core business journey: tenant/business selection, onboarding, dashboard, obligations, tasks, evidence, calendar and reminders.
+4. Assistant and knowledge: source-cited assistant, document library, regulatory source detail and reviewer workflows.
+5. Team and platform operations: invitations, consultant authorization, notifications, billing and administration.
+6. Hardening: accessibility, responsive, cache-isolation, privacy, performance and security checks.
 
 ## Definition of completion
 
-A screen is not complete merely because it renders. Each workflow must have validated input, loading/empty/error/success states, permission-aware actions, bilingual text, responsive and keyboard behavior, typed API integration against an actual contract, and automated tests. Mock-only screens must be explicitly identified as test fixtures and never shown as live business or regulatory data.
+A screen is not complete merely because it renders. Each workflow needs validated input, loading/empty/error/success states, permission-aware actions, bilingual text, responsive and keyboard behavior, typed integration against a real contract, and automated tests. Mock-only workflows must be identified as such and never presented as live business or regulatory data.
