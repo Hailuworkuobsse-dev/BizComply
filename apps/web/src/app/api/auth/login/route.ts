@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const upstream = await fetch(`${apiOrigin.replace(/\\/$/, "")}/api/v1/auth/login`, {
+    const upstream = await fetch(`${apiOrigin.replace(/\/$/, "")}/api/v1/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body,
