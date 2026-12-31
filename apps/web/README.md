@@ -1,10 +1,10 @@
 # BizComply Web
 
-Next.js App Router frontend foundation for BizComply.
+Next.js App Router frontend for BizComply.
 
 ## Requirements
 - Node.js 20.9 or later
-- npm 10 or a compatible npm release
+- npm
 
 ## Setup
 ```bash
@@ -14,16 +14,16 @@ npm install
 npm run dev
 ```
 
-Set `BIZCOMPLY_API_URL` to the origin of the Express API (for example, `http://localhost:4000`). The API must implement the contract in the repository's `docs/api-design.md`.
+Set `BIZCOMPLY_API_URL` to the Express API origin. Set `BIZCOMPLY_SESSION_COOKIE_NAME` to the exact HTTP-only session cookie name issued by the backend. Do not guess the cookie name. Until it is agreed and configured, authenticated server-side requests will not forward a session cookie.
 
-## Current implementation boundary
-The repository initially contained product and architecture documentation only; no Express API, OpenAPI document, authentication implementation, or database-backed services were present. The landing page is usable. The sign-in form and workspace probe target proposed API operations but cannot complete a session until the backend is implemented and its cookie/CSRF behavior is aligned. No sample business, obligations, deadlines, or compliance scores are presented as live data.
+## Quality commands
+- `npm run test` — Node built-in tests for pure API URL utility.
+- `npm run lint` — ESLint.
+- `npm run typecheck` — TypeScript.
+- `npm run build` — production build.
 
-## Commands
-- `npm run dev`
-- `npm run lint`
-- `npm run typecheck`
-- `npm run build`
+## Current boundary
+The repository does not yet contain the Express backend or a validated OpenAPI document. The login proxy and workspace API probe therefore cannot establish a working production session. The current language catalog covers the initial authentication experience, not the complete product.
 
 ## Security
-The API client is server-only. Do not add long-lived authentication tokens to browser storage. Configure secure session cookies, CSRF protection, CORS, and same-site deployment behavior together with the backend before pilot use.
+The API client is server-only and forwards only the explicitly configured session cookie. Do not store long-lived tokens in browser storage. Agree cookie attributes, CSRF protection, CORS, and same-site deployment behavior with the backend before pilot use.
