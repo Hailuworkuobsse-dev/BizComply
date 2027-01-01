@@ -1245,3 +1245,19 @@ The write contract must identify catalogue entries by ID and preserve the exact 
 Catalogue administration (source registration, import, review, publication, withdrawal and mapping approval) is a separate privileged API surface and is not exposed to ordinary business users. Published releases are immutable; new releases must not silently reclassify existing businesses.
 
 See the Stage 6 design document for proposed DTOs, publication governance, integrity rules and acceptance criteria. No official classification dataset or mapping is included in this stage.
+
+
+## 8.1.3 Stage 7 API implementation status
+
+The initial Express API workspace and read-only classification catalogue routes are implemented under `apps/api`. The routes currently fail closed unless an upstream session verifier populates the authenticated principal on the request. The repository does not yet contain the session verifier, tenant/business models, or authorization grants needed to wire that boundary safely.
+
+The Prisma schema in `apps/api/prisma/schema.prisma` is a classification persistence slice only. It is not the consolidated BizComply schema and must not replace the complete database design. No migration or catalogue seed is included. The API is not yet connected to the frontend.
+
+Implemented route handlers:
+- published classification systems;
+- published releases by system;
+- paginated entry search scoped to one published release;
+- published entry detail;
+- approved mappings.
+
+Business activity assignment writes, catalogue administration, source import, publication transactions, and cross-release integrity enforcement remain deferred. See `apps/api/README.md` and the Stage 7 implementation status for limitations.
