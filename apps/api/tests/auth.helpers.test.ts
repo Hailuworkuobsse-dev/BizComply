@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hashSessionToken, readCookie } from "../src/shared/auth.js";
+
+process.env.DATABASE_URL ??= "mysql://test:test@127.0.0.1:3306/test";
+const { hashSessionToken, readCookie } = await import("../src/shared/auth.js");
 
 test("session token hashes are deterministic and one-way shaped", () => {
   const hash = hashSessionToken("opaque-secret");
