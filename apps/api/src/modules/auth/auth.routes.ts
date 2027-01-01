@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { compare } from "bcryptjs";
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { env } from "../../config/env.js";
