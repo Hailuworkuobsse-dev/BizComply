@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarClock, ClipboardCheck, FileText, ListTodo, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, CalendarClock, ClipboardCheck, FileText, ListTodo, ShieldCheck, ScrollText, ReceiptText } from "lucide-react";
 
 const modules = [
   { href: "/workspace/businesses", title: "Business profile", description: "Set up business identity, activities, locations and ownership.", icon: Building2 },
+  { href: "/workspace/lifecycle", title: "Registration & licences", description: "Track business registration, licences, permits and renewal cases.", icon: ScrollText },
   { href: "/workspace/obligations", title: "Obligations", description: "Review requirements, authorities, sources and effective dates.", icon: ClipboardCheck },
   { href: "/workspace/tasks", title: "Tasks and follow-up", description: "Organize work, owners, due dates and supporting evidence.", icon: ListTodo },
   { href: "/workspace/documents", title: "Documents", description: "Keep business records and supporting documents organized.", icon: FileText },
   { href: "/workspace/calendar", title: "Calendar", description: "See important dates after verified obligations are available.", icon: CalendarClock },
+  { href: "/workspace/tax", title: "Tax compliance", description: "Manage tax records when restricted tax APIs become available.", icon: ReceiptText },
 ];
 
 export default function WorkspacePage() {

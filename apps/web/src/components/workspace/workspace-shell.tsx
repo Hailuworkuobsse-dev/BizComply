@@ -3,17 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Activity, Bell, Building2, CalendarDays, ChevronDown, CircleHelp, ClipboardCheck, FileText, LayoutDashboard, Menu, MessageCircle, Settings, ShieldCheck, Users, X } from "lucide-react";
+import { Activity, Bell, Building2, CalendarDays, ChevronDown, CircleHelp, ClipboardCheck, FileText, LayoutDashboard, Menu, MessageCircle, Settings, ShieldCheck, Users, X, ScrollText, ReceiptText } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { LanguageSwitch } from "@/components/language-switch";
 
 const navigation = [
   { href: "/workspace", label: "Overview", icon: LayoutDashboard },
   { href: "/workspace/businesses", label: "Businesses", icon: Building2 },
+  { href: "/workspace/lifecycle", label: "Registration & licences", icon: ScrollText },
   { href: "/workspace/obligations", label: "Obligations", icon: ClipboardCheck },
   { href: "/workspace/tasks", label: "Tasks", icon: Activity },
   { href: "/workspace/documents", label: "Documents", icon: FileText },
   { href: "/workspace/calendar", label: "Calendar", icon: CalendarDays },
+  { href: "/workspace/tax", label: "Tax compliance", icon: ReceiptText },
   { href: "/workspace/assistant", label: "Assistant", icon: MessageCircle },
 ];
 const secondary = [
