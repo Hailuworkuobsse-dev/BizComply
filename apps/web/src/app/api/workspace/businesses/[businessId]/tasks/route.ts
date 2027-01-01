@@ -6,7 +6,6 @@ const schema = z.object({
   title: z.string().trim().min(2).max(220),
   description: z.string().trim().max(4000).optional().or(z.literal("")),
   dueDate: z.string().date().optional().or(z.literal("")),
-  priority: z.string().trim().min(1).max(30).optional(),
   assignedToId: z.string().uuid().optional(),
   obligationId: z.string().uuid().optional(),
 });
@@ -28,7 +27,6 @@ export async function POST(request: Request, context: Context) {
         title: input.title,
         ...(input.description ? { description: input.description } : {}),
         ...(input.dueDate ? { dueDate: input.dueDate } : {}),
-        ...(input.priority ? { priority: input.priority } : {}),
         ...(input.assignedToId ? { assignedToId: input.assignedToId } : {}),
         ...(input.obligationId ? { obligationId: input.obligationId } : {}),
       }),
