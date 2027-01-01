@@ -13,7 +13,6 @@ import { tenantsRouter } from "./modules/tenants/tenants.routes.js";
 export function createApp(prisma: PrismaClient) {
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", 1);
   app.use(requestId);
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGIN, credentials: true, methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"], allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-Request-Id"] }));
