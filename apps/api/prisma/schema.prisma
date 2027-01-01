@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum CatalogueReleaseStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  SUPERSEDED
+  WITHDRAWN
+}
+
+enum CatalogueMappingRelation {
+  EXACT
+  BROADER_THAN
+  NARROWER_THAN
+  RELATED_TO
+  NOT_EQUIVALENT
+}
+
+model ClassificationSystem {
+  id                String                 @id @default(uuid()) @db.Char(36)
+  key               String                 @unique @db.VarChar(80)
+  officialName      String                 @db.VarChar(255)
+  authorityName     String                 @db.VarChar(255)
+  jurisdiction      String                 @db.VarChar(120)
+  scope             String                 @db.VarChar(500)
+  sourceTitle       String                 @db.VarChar(500)
+  sourceUrl         String?                @db.VarChar(2048)
+  usageRights       String?                @db.VarChar(1000)
+  createdAt         DateTime               @default(now()) @db.DateTime(3)
+  updatedAt         DateTime               @updatedAt @db.DateTime(3)
+  releases          ClassificationRelease[]
+}
+
+model ClassificationRelease {
+  id                    String                    @id @default(uuid()) @db.Char(36)
+  systemId              String                    @db.Char(36)
+  sourceVersion         String                    @db.VarChar(120)
+  importVersion         String                    @db.VarChar(80)
+  sourceHash            String                    @db.Char(64)
+  publishedAt           DateTime?                 @db.DateTime(3)
+  effectiveFrom         DateTime?                 @db.Date
+  effectiveTo           DateTime?                 @db.Date
+  status                CatalogueReleaseStatus    @default(DRAFT)
+  supersedesReleaseId   String?                   @db.Char(36)
+  createdAt             DateTime                  @default(now()) @db.DateTime(3)
+  system                ClassificationSystem      @relation(fields: [systemId], references: [id], onDelete: Restrict)
+  entries               ClassificationEntry[]
+  supersedes            ClassificationRelease?    @relation("ReleaseLineage", fields: [supersedesReleaseId], references: [id], onDelete: Restrict)
+  supersededBy          ClassificationRelease[]   @relation("ReleaseLineage")
+  mappingsFrom          ClassificationMapping[]   @relation("MappingSourceRelease")
+  mappingsTo            ClassificationMapping[]   @relation("MappingTargetRelease")
+  @@unique([systemId, sourceVersion, importVersion])
+  @@index([systemId, status, effectiveFrom])
+  @@map("classification_releases")
+}
+
+model ClassificationEntry {
+  id             String                  @id @default(uuid()) @db.Char(36)
+  releaseId      String                  @db.Char(36)
+  code           String                  @db.VarChar(80)
+  parentId       String?                 @db.Char(36)
+  level          Int
+  selectable     Boolean                 @default(true)
+  definition     String?                 @db.Text
+  sourceLocator  String?                 @db.VarChar(500)
+  createdAt      DateTime                @default(now()) @db.DateTime(3)
+  release        ClassificationRelease   @relation(fields: [releaseId], references: [id], onDelete: Restrict)
+  parent         ClassificationEntry?    @relation("EntryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children       ClassificationEntry[]   @relation("EntryHierarchy")
+  labels         ClassificationLabel[]
+  mappingsFrom   ClassificationMapping[] @relation("MappingSourceEntry")
+  mappingsTo     ClassificationMapping[] @relation("MappingTargetEntry")
+  @@unique([releaseId, code])
+  @@index([releaseId, parentId, selectable])
+  @@map("classification_entries")
+}
+
+model ClassificationLabel {
+  id          String               @id @default(uuid()) @db.Char(36)
+  entryId     String               @db.Char(36)
+  language    String               @db.VarChar(8)
+  text        String               @db.VarChar(500)
+  isReviewed  Boolean              @default(false)
+  entry       ClassificationEntry  @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  @@unique([entryId, language])
+  @@map("classification_labels")
+}
+
+model ClassificationMapping {
+  id                 String                       @id @default(uuid()) @db.Char(36)
+  sourceEntryId      String                       @db.Char(36)
+  targetEntryId      String                       @db.Char(36)
+  sourceReleaseId    String                       @db.Char(36)
+  targetReleaseId    String                       @db.Char(36)
+  relation           CatalogueMappingRelation
+  rationale          String                       @db.Text
+  evidenceReference  String                       @db.VarChar(1000)
+  approvedAt         DateTime?                    @db.DateTime(3)
+  createdAt          DateTime                     @default(now()) @db.DateTime(3)
+  sourceEntry        ClassificationEntry          @relation("MappingSourceEntry", fields: [sourceEntryId], references: [id], onDelete: Restrict)
+  targetEntry        ClassificationEntry          @relation("MappingTargetEntry", fields: [targetEntryId], references: [id], onDelete: Restrict)
+  sourceRelease      ClassificationRelease        @relation("MappingSourceRelease", fields: [sourceReleaseId], references: [id], onDelete: Restrict)
+  targetRelease      ClassificationRelease        @relation("MappingTargetRelease", fields: [targetReleaseId], references: [id], onDelete: Restrict)
+  @@index([sourceEntryId, approvedAt])
+  @@index([targetEntryId, approvedAt])
+  @@map("classification_mappings")
+}
