@@ -3,9 +3,8 @@ import { compare } from "bcryptjs";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import type { PrismaClient } from "@prisma/client";
-import { z } from "zod";
 import { env } from "../../config/env.js";
-import { clearSessionCookie, createCsrfToken, hashSessionToken, readCookie, requireAuthenticatedUser, requireCsrf, setCsrfCookie, setSessionCookie } from "../../shared/auth.js";
+import { clearSessionCookie, createCsrfToken, hashSessionToken, requireAuthenticatedUser, requireCsrf, setCsrfCookie, setSessionCookie } from "../../shared/auth.js";
 import { loginSchema } from "./auth.schemas.js";
 
 export function authRouter(prisma: PrismaClient) {
