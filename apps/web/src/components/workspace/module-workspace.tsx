@@ -11,7 +11,7 @@ function recordsOf(value: unknown): RecordValue[] {
   if (Array.isArray(value)) return value.filter((item): item is RecordValue => Boolean(item) && typeof item === "object" && !Array.isArray(item));
   if (value && typeof value === "object") {
     const object = value as RecordValue;
-    for (const key of ["items", "licenses", "obligations", "tasks", "documents", "events", "cases", "results"]) {
+    for (const key of ["items", "licenses", "obligations", "tasks", "documents", "events", "cases", "results", "identifiers"]) {
       const candidate = object[key];
       if (Array.isArray(candidate)) return candidate.filter((item): item is RecordValue => Boolean(item) && typeof item === "object" && !Array.isArray(item));
     }
@@ -79,10 +79,10 @@ export async function ModuleWorkspace({ title, description, businessId, sections
       <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-semibold">{section.title}</h2><p className="mt-1 text-xs leading-5 text-[#829087]">{section.description}</p></div><span className="rounded-full bg-[#f1f5f2] px-3 py-1 text-[11px] font-semibold text-[#607067]">{available ? `${records.length} records` : "API unavailable"}</span></div>
       {!available ? <div role="status" className="mt-4 flex items-start gap-3 rounded-xl border border-[#eee4d1] bg-[#fffaf1] p-4 text-sm text-[#805d2d]"><CircleHelp size={17} className="mt-0.5 shrink-0"/><div><p className="font-semibold">{status === 404 ? "Backend endpoint not implemented or not deployed" : "Records could not be loaded"}</p><p className="mt-1 text-xs leading-5">{error}</p></div></div> : records.length === 0 ? <div className="mt-4 rounded-xl border border-dashed border-[#dce5de] p-5 text-sm text-[#829087]">The API returned no records for this business.</div> : <div className="mt-4 grid gap-3 md:grid-cols-2">{records.map((record, index) => {
         const id = stringField(record, ["id"]) ?? String(index);
-        const name = stringField(record, ["title", "name", "licenseName", "obligationTitle", "fileName", "subject"]) ?? "Record";
+        const name = stringField(record, ["title", "name", "licenseName", "obligationTitle", "fileName", "subject", "identifierType", "taxTypeCode"]) ?? "Record";
         const statusText = stringField(record, ["status", "verificationStatus", "processingStatus"]);
-        const detail = stringField(record, ["description", "reason", "authorityName", "issuingAuthority", "type"]);
-        const due = stringField(record, ["dueDate", "expiryDate", "validUntil", "createdAt"]);
+        const detail = stringField(record, ["description", "reason", "authorityName", "issuingAuthority", "type", "maskedValue", "periodLabel", "amount", "currency"]);
+        const due = stringField(record, ["dueDate", "expiryDate", "validUntil", "createdAt", "paymentDate", "periodEnd"]);
         return <article key={id} className="rounded-xl border border-[#e6ece7] p-4"><div className="flex items-start justify-between gap-3"><h3 className="text-sm font-semibold">{name}</h3>{statusText && <span className="shrink-0 rounded-full bg-[#f1f5f2] px-2 py-1 text-[10px] font-semibold text-[#607067]">{statusText.replaceAll("_", " ")}</span>}</div>{detail && <p className="mt-2 text-xs leading-5 text-[#758178]">{detail}</p>}{due && <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#7b887f]"><FileClock size={13}/>{displayDate(due)}</p>}{section.detailPath && <Link href={section.detailPath(id)} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#176b4d] hover:underline">View details <span aria-hidden="true">→</span></Link>}</article>;
       })}</div>}
     </section>)}
