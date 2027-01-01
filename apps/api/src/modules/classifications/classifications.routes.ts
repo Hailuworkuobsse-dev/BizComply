@@ -3,10 +3,11 @@ import type { Request, Response, NextFunction } from "express";
 import type { ClassificationsService } from "./classifications.service.js";
 import { entryIdSchema, releaseIdSchema, searchEntriesSchema } from "./classifications.schemas.js";
 import { requireAuthenticatedUser } from "../../shared/auth.js";
+import type { PrismaClient } from "@prisma/client";
 
-export function classificationsRouter(service: ClassificationsService) {
+export function classificationsRouter(service: ClassificationsService, prisma: PrismaClient) {
   const router = Router();
-  router.use(requireAuthenticatedUser);
+  router.use(requireAuthenticatedUser(prisma));
 
   router.get("/classification-systems", async (_req, res, next) => {
     try { res.json({ data: await service.listSystems() }); } catch (error) { next(error); }
