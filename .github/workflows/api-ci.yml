@@ -1,0 +1,35 @@
+name: API CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "apps/api/**"
+      - ".github/workflows/api-ci.yml"
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - ".github/workflows/api-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run prisma:generate
+      - run: npm run prisma:validate
+        env:
+          DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/bizcomply
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
