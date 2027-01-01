@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { compare } from "bcryptjs";
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { env } from "../../config/env.js";
@@ -9,8 +10,9 @@ import { loginSchema } from "./auth.schemas.js";
 
 export function authRouter(prisma: PrismaClient) {
   const router = Router();
+  const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false, message: { error: { code: "RATE_LIMITED", message: "Too many login attempts. Try again later." } } });
 
-  router.post("/auth/login", async (req, res, next) => {
+  router.post("/auth/login", loginLimiter, async (req, res, next) => {
     try {
       const input = loginSchema.parse(req.body);
       const user = await prisma.user.findUnique({
