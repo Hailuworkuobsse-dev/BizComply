@@ -20,7 +20,8 @@ export function hasBusinessPermission(role: TenantRole, permission: "business.re
 
 export function requireTenantPermission(prisma: PrismaClient, permission: string) {
   return async (req: Request, res: Response, next: NextFunction) => {
-    const tenantId = req.params.tenantId;
+    const rawTenantId = req.params.tenantId;
+    const tenantId = Array.isArray(rawTenantId) ? rawTenantId[0] : rawTenantId;
     if (!req.auth || !tenantId) {
       res.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Authentication is required." }, requestId: req.requestId });
       return;
@@ -41,7 +42,8 @@ export function requireTenantPermission(prisma: PrismaClient, permission: string
 
 export function requireBusinessGrant(prisma: PrismaClient, permission: "business.read" | "business.update") {
   return async (req: Request, res: Response, next: NextFunction) => {
-    const businessId = req.params.businessId;
+    const rawBusinessId = req.params.businessId;
+    const businessId = Array.isArray(rawBusinessId) ? rawBusinessId[0] : rawBusinessId;
     if (!req.auth || !businessId) {
       res.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Authentication is required." }, requestId: req.requestId });
       return;
