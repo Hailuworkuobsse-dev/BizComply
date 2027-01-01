@@ -4,7 +4,7 @@ import { ApiError, apiRequest } from "@/lib/api/client";
 
 type Business = { id: string; legalName: string; tradeName?: string | null };
 type Session = { memberships?: Array<{ tenantId: string; tenantName: string; status: string }> };
-type Section = { title: string; endpoint: (businessId: string) => string; description: string };
+type Section = { title: string; endpoint: (businessId: string) => string; description: string; detailPath?: (recordId: string) => string };
 type RecordValue = Record<string, unknown>;
 
 function recordsOf(value: unknown): RecordValue[] {
@@ -83,7 +83,7 @@ export async function ModuleWorkspace({ title, description, businessId, sections
         const statusText = stringField(record, ["status", "verificationStatus", "processingStatus"]);
         const detail = stringField(record, ["description", "reason", "authorityName", "issuingAuthority", "type"]);
         const due = stringField(record, ["dueDate", "expiryDate", "validUntil", "createdAt"]);
-        return <article key={id} className="rounded-xl border border-[#e6ece7] p-4"><div className="flex items-start justify-between gap-3"><h3 className="text-sm font-semibold">{name}</h3>{statusText && <span className="shrink-0 rounded-full bg-[#f1f5f2] px-2 py-1 text-[10px] font-semibold text-[#607067]">{statusText.replaceAll("_", " ")}</span>}</div>{detail && <p className="mt-2 text-xs leading-5 text-[#758178]">{detail}</p>}{due && <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#7b887f]"><FileClock size={13}/>{displayDate(due)}</p>}</article>;
+        return <article key={id} className="rounded-xl border border-[#e6ece7] p-4"><div className="flex items-start justify-between gap-3"><h3 className="text-sm font-semibold">{name}</h3>{statusText && <span className="shrink-0 rounded-full bg-[#f1f5f2] px-2 py-1 text-[10px] font-semibold text-[#607067]">{statusText.replaceAll("_", " ")}</span>}</div>{detail && <p className="mt-2 text-xs leading-5 text-[#758178]">{detail}</p>}{due && <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#7b887f]"><FileClock size={13}/>{displayDate(due)}</p>}{section.detailPath && <Link href={section.detailPath(id)} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#176b4d] hover:underline">View details <span aria-hidden="true">→</span></Link>}</article>;
       })}</div>}
     </section>)}
     {unavailableNote && <div className="flex items-start gap-3 rounded-xl border border-[#e4e9e5] bg-[#f8faf8] p-4 text-xs leading-5 text-[#6d7a71]"><ShieldAlert size={17} className="mt-0.5 shrink-0"/>{unavailableNote}</div>}
