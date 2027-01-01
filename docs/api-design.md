@@ -1221,3 +1221,27 @@ The API contract is ready for implementation when:
 - Frontend and backend teams agree on the same versioned contract.
 
 **This document is a design contract, not proof of legal correctness or endpoint implementation.** Regulatory rules and procedures must be verified against current official Ethiopian sources and reviewed by qualified personnel before being used to make consequential compliance recommendations.
+
+
+## 8.1.2 Controlled activity classification catalogue
+
+Business activity assignments must reference a controlled, versioned classification catalogue. Free-text descriptions are user-reported information and are not authoritative ISIC or Ethiopian licensing classifications.
+
+The Stage 6 catalogue governance contract is defined in [stage-6-activity-classification-governance.md](./stage-6-activity-classification-governance.md). Its scope is a proposed implementation contract, not proof that an official Ethiopian or international catalogue has been acquired, reviewed, or published.
+
+Proposed authenticated read endpoints:
+- `GET /classification-systems` — published systems available to business users.
+- `GET /classification-systems/{systemId}/releases` — published releases for a system.
+- `GET /classification-releases/{releaseId}/entries` — paginated search/browse within one explicit release.
+- `GET /classification-entries/{entryId}` — entry labels, hierarchy and source provenance.
+- `GET /classification-entries/{entryId}/mappings` — approved cross-system mappings only.
+
+Business activity endpoints remain:
+- `GET /businesses/{businessId}/activities`
+- `PUT /businesses/{businessId}/activities`
+
+The write contract must identify catalogue entries by ID and preserve the exact immutable release. The server resolves code and system metadata; clients cannot set verification state or catalogue publication state. Activity descriptions without a selected entry must be represented explicitly as unclassified/needs-review, not assigned a guessed code. A non-empty activity set must have exactly one primary activity, enforced transactionally.
+
+Catalogue administration (source registration, import, review, publication, withdrawal and mapping approval) is a separate privileged API surface and is not exposed to ordinary business users. Published releases are immutable; new releases must not silently reclassify existing businesses.
+
+See the Stage 6 design document for proposed DTOs, publication governance, integrity rules and acceptance criteria. No official classification dataset or mapping is included in this stage.

@@ -1527,3 +1527,31 @@ The database design is ready for implementation when:
 This schema is not a claim that every Ethiopian regulatory process has already been modeled. It is a platform data model designed to store verified regulatory knowledge and business-specific compliance state. The correctness of each obligation, deadline, fee, tax treatment, and closure procedure depends on reviewed authoritative sources and tested rules.
 
 **BizComply must never turn missing regulatory knowledge into a confident database value.**
+
+
+## 12.4 Controlled activity classification catalogue (Stage 6 contract)
+
+The existing `BusinessActivity` model stores optional free-form `codeSystem` and `activityCode` strings. These fields are insufficient to establish catalogue provenance, release identity, hierarchy, or publication status. They must not be treated as proof that an activity code is official.
+
+The target logical model is:
+- `ClassificationSystem`: taxonomy identity, authority, jurisdiction, source and usage-rights metadata.
+- `ClassificationRelease`: immutable version/edition, effective period, source hash, import metadata, review and publication lifecycle.
+- `ClassificationEntry`: source code as text, parent entry within one release, level, selectability, definition and source locator.
+- `ClassificationLabel`: language-tagged labels with translation provenance and review status.
+- `ClassificationMapping`: reviewed relationship between entries in distinct systems/releases, with rationale, evidence and effective period.
+- `BusinessActivity`: selected classification entry/release, user description, primary flag, effective period and fact provenance.
+
+A backend migration must preserve existing free-form values for audit and controlled reconciliation. It must not silently reinterpret legacy strings as official entries. Published releases and their entries are immutable. A correction creates a new release; existing business assignments remain pinned to the release originally selected until an explicit reclassification action is recorded.
+
+Required integrity controls:
+- unique source code per release (preserving leading zeros);
+- parent entry belongs to the same release;
+- no hierarchy cycles;
+- mapping endpoints reference valid entries and releases;
+- only approved mappings are visible to ordinary users;
+- effective date ranges are valid;
+- one current published release per system/jurisdiction/effective date, enforced transactionally;
+- exactly one primary activity in a non-empty business activity set;
+- catalogue lifecycle and business assignment changes are audited.
+
+No official classification dataset, Ethiopian licensing mapping, code list, or sample legal classification is seeded by this design. Source acquisition, redistribution rights, domain review and bilingual label approval are prerequisites to publishing real entries.
