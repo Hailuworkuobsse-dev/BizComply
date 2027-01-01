@@ -9,6 +9,15 @@ const tenantPermissions: Record<TenantRole, string[]> = {
   REVIEWER: ["tenant.read", "business.read"],
 };
 
+export function hasTenantPermission(role: TenantRole, permission: string): boolean {
+  return tenantPermissions[role].includes(permission);
+}
+
+export function hasBusinessPermission(role: TenantRole, permission: "business.read" | "business.update"): boolean {
+  if (permission === "business.read") return true;
+  return role === "OWNER" || role === "ADMIN";
+}
+
 export function requireTenantPermission(prisma: PrismaClient, permission: string) {
   return async (req: Request, res: Response, next: NextFunction) => {
     const tenantId = req.params.tenantId;
@@ -21,7 +30,7 @@ export function requireTenantPermission(prisma: PrismaClient, permission: string
         where: { tenantId, userId: req.auth.userId, tenant: { status: "ACTIVE" } },
         select: { role: true },
       });
-      if (!membership || !tenantPermissions[membership.role].includes(permission)) {
+      if (!membership || !hasTenantPermission(membership.role, permission)) {
         res.status(404).json({ error: { code: "NOT_FOUND", message: "The requested resource was not found." }, requestId: req.requestId });
         return;
       }
@@ -48,11 +57,7 @@ export function requireBusinessGrant(prisma: PrismaClient, permission: "business
         },
         select: { role: true },
       });
-      const allowed = grant && (
-        permission === "business.read" ||
-        grant.role === "OWNER" || grant.role === "ADMIN" || grant.role === "MEMBER"
-      );
-      if (!allowed) {
+      if (!grant || !hasBusinessPermission(grant.role, permission)) {
         res.status(404).json({ error: { code: "NOT_FOUND", message: "The requested resource was not found." }, requestId: req.requestId });
         return;
       }
