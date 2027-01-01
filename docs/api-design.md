@@ -1261,3 +1261,18 @@ Implemented route handlers:
 - approved mappings.
 
 Business activity assignment writes, catalogue administration, source import, publication transactions, and cross-release integrity enforcement remain deferred. See `apps/api/README.md` and the Stage 7 implementation status for limitations.
+
+
+## 6.3 Stage 8 implementation status
+
+Implemented backend routes:
+- `POST /auth/login`: verifies an ACTIVE account using bcrypt and creates a random opaque session token. Only a SHA-256 hash of the token is stored.
+- `GET /auth/me`: returns the current user and active tenant memberships.
+- `POST /auth/logout`: revokes the current session and clears the session/CSRF cookies. Requires `X-CSRF-Token`.
+- `GET /tenants`: returns only active tenant memberships for the authenticated user.
+
+The browser session is carried in an HTTP-only, SameSite=Strict cookie; production adds Secure. A separate readable CSRF cookie is paired with the `X-CSRF-Token` header for state-changing cookie-authenticated requests. Login is rate-limited. Sessions are checked against MySQL on protected requests and invalid, expired, revoked or inactive-user sessions fail closed.
+
+Tenant and business authorization helpers are implemented separately. Tenant permission checks require an active membership and explicit role permission. Business access requires an active, unexpired `BusinessMember` grant; tenant membership by itself does not authorize access to every business. Business grants distinguish read from update.
+
+The Stage 8 implementation does not yet provide account registration, email verification, password reset, invitations, tenant/member administration, MFA, session refresh/rotation, or business CRUD. The Prisma schema remains an incomplete application slice and has no production migration; it must not be deployed as the complete BizComply database. Every future business route must apply the business-grant middleware, not merely authenticate the session.

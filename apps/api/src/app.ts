@@ -7,13 +7,15 @@ import { requestId } from "./shared/request-id.js";
 import { ClassificationsRepository } from "./modules/classifications/classifications.repository.js";
 import { ClassificationsService } from "./modules/classifications/classifications.service.js";
 import { classificationsRouter } from "./modules/classifications/classifications.routes.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
+import { tenantsRouter } from "./modules/tenants/tenants.routes.js";
 
 export function createApp(prisma: PrismaClient) {
   const app = express();
   app.disable("x-powered-by");
   app.use(requestId);
   app.use(helmet());
-  app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
+  app.use(cors({ origin: env.CORS_ORIGIN, credentials: true, methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"], allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-Request-Id"] }));
   app.use(express.json({ limit: "256kb" }));
 
   app.get("/health/live", (_req, res) => res.json({ status: "ok" }));
@@ -22,9 +24,12 @@ export function createApp(prisma: PrismaClient) {
     catch { res.status(503).json({ status: "not_ready" }); }
   });
 
+  app.use("/api/v1", authRouter(prisma));
+  app.use("/api/v1", tenantsRouter(prisma));
+
   const repository = new ClassificationsRepository(prisma);
   const service = new ClassificationsService(repository);
-  app.use("/api/v1", classificationsRouter(service));
+  app.use("/api/v1", classificationsRouter(service, prisma));
 
   app.use((_req, res) => res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found." } }));
   app.use((error: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
