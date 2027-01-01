@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertCircle, ArrowUpRight, Building2, CircleHelp, FileClock, ShieldAlert } from "lucide-react";
+import { AlertCircle, Building2, CircleHelp, FileClock, ShieldAlert } from "lucide-react";
 import { ApiError, apiRequest } from "@/lib/api/client";
 
 type Business = { id: string; legalName: string; tradeName?: string | null };
@@ -36,12 +36,10 @@ function displayDate(value?: string) {
 
 export async function ModuleWorkspace({ title, description, businessId, sections, unavailableNote }: { title: string; description: string; businessId?: string; sections: Section[]; unavailableNote?: string }) {
   let businesses: Business[] = [];
-  let activeTenant: Session["memberships"] extends Array<infer T> | undefined ? T | undefined : never;
   let initialError = "";
   try {
     const session = await apiRequest<Session>("/auth/me");
     const membership = session.memberships?.find(item => item.status === "ACTIVE");
-    activeTenant = membership;
     if (membership) {
       const response = await apiRequest<unknown>(`/tenants/${encodeURIComponent(membership.tenantId)}/businesses`);
       businesses = recordsOf(response).map(item => ({
